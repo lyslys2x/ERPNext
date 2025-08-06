@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERPNext Invoice Processing (Dummy)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1 id="page-title">ERPNext - Invoice Processing</h1>
+        <nav id="main-navigation">
+            <button id="btn-process-invoice" class="nav-button" data-action="process" onclick="showSection('process')">Process Invoice</button>
+            <button id="btn-view-invoices" class="nav-button" data-action="view" onclick="showSection('view')">View Invoices</button>
+        </nav>
+    </header>
+    <main id="main-content">
+        <section id="process-section" class="content-section" data-section="process">
+            <h2 id="section-title-process">Enter Invoice Details</h2>
+            <form id="invoice-form" data-form-type="invoice">
+                <div class="form-row" data-row="header">
+                    <div class="form-group" data-field="invoice-number">
+                        <label for="invoiceNo" id="lbl-invoice-number">Invoice Number:</label>
+                        <input type="text" id="invoiceNo" name="invoiceNo" class="form-input" data-field-type="text" data-required="true" required>
+                    </div>
+                    <div class="form-group" data-field="customer-name">
+                        <label for="customer" id="lbl-customer-name">Customer Name:</label>
+                        <input type="text" id="customer" name="customer" class="form-input" data-field-type="text" data-required="true" required>
+                    </div>
+                </div>
+                <div class="form-row" data-row="customer-info">
+                    <div class="form-group" data-field="invoice-status">
+                        <label for="status" id="lbl-invoice-status">Status:</label>
+                        <select id="status" name="status" class="form-select" data-field-type="select">
+                            <option value="Pending" data-option="pending">Pending</option>
+                            <option value="Paid" data-option="paid">Paid</option>
+                            <option value="Cancelled" data-option="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group" data-field="invoice-issued-date">
+                        <label for="issuedDate" id="lbl-invoice-issued-date">Invoice Issued Date:</label>
+                        <input type="date" id="issuedDate" name="issuedDate" class="form-input" data-field-type="date" data-required="true" required>
+                    </div>
+                </div>
+                <div class="form-row" data-row="invoice-dates">
+                    <div class="form-group" data-field="invoice-due-date">
+                        <label for="dueDate" id="lbl-invoice-due-date">Invoice Due Date:</label>
+                        <input type="date" id="dueDate" name="dueDate" class="form-input" data-field-type="date" data-required="true" required>
+                    </div>
+                </div>
+                
+                <h3 id="line-items-title">Line Items</h3>
+                <div id="line-items-container" data-container="line-items">
+                    <div class="line-item" data-item-id="1" data-item-index="0">
+                        <div class="form-row" data-row="line-item">
+                            <div class="form-group" data-field="item-name">
+                                <label id="lbl-item-name-1">Item Name:</label>
+                                <input type="text" id="item-name-1" class="item-name form-input" data-field-type="text" data-item-field="name" data-item-id="1" placeholder="Enter item name" required>
+                            </div>
+                            <div class="form-group" data-field="item-quantity">
+                                <label id="lbl-item-quantity-1">Quantity:</label>
+                                <input type="number" id="item-quantity-1" class="item-quantity form-input" data-field-type="number" data-item-field="quantity" data-item-id="1" min="1" value="1" required>
+                            </div>
+                            <div class="form-group" data-field="item-price">
+                                <label id="lbl-item-price-1">Unit Price:</label>
+                                <input type="number" id="item-price-1" class="item-price form-input" data-field-type="number" data-item-field="price" data-item-id="1" step="0.01" min="0" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group" data-field="item-total">
+                                <label id="lbl-item-total-1">Total:</label>
+                                <input type="number" id="item-total-1" class="item-total form-input" data-field-type="number" data-item-field="total" data-item-id="1" step="0.01" readonly>
+                            </div>
+                            <div class="form-group" data-field="item-actions">
+                                <button type="button" id="btn-remove-item-1" class="remove-item-btn action-button" data-action="remove-item" data-item-id="1" onclick="removeLineItem(this)">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" id="add-line-item-btn" class="action-button" data-action="add-line-item" onclick="addLineItem()">+ Add Line Item</button>
+                
+                <div class="invoice-summary" id="invoice-summary" data-container="summary">
+                    <div class="summary-row" data-summary-row="subtotal">
+                        <span id="lbl-subtotal">Subtotal:</span>
+                        <span id="subtotal" data-summary-value="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row" data-summary-row="tax">
+                        <span id="lbl-tax">Tax (10%):</span>
+                        <input type="number" id="tax-input" class="tax-input" data-field-type="number" step="0.01" min="0" value="0.00" style="width: 80px; text-align: right; border: none; background: transparent; font-weight: bold; color: #2e3a59;">
+                    </div>
+                    <div class="summary-row total" data-summary-row="total">
+                        <span id="lbl-total-amount">Total Amount:</span>
+                        <input type="number" id="total-amount-input" class="total-amount-input" data-field-type="number" step="0.01" min="0" value="0.00" style="width: 100px; text-align: right; border: none; background: transparent; font-weight: bold; font-size: 1.1rem; color: #2e3a59;">
+                    </div>
+                </div>
+                
+                <button type="submit" id="btn-submit-invoice" class="submit-button" data-action="submit-invoice">Submit Invoice</button>
+            </form>
+            <div id="form-message" data-message="form-status"></div>
+        </section>
+        <section id="view-section" class="content-section" data-section="view" style="display:none;">
+            <h2 id="section-title-view">Invoice List</h2>
+            <table id="invoice-table" data-table="invoices">
+                <thead id="invoice-table-header">
+                    <tr id="header-row">
+                        <th id="th-invoice-no" data-column="invoice-no">Invoice No</th>
+                        <th id="th-customer" data-column="customer">Customer</th>
+                        <th id="th-items" data-column="items">Items</th>
+                        <th id="th-amount" data-column="amount">Amount</th>
+                        <th id="th-status" data-column="status">Status</th>
+                        <th id="th-actions" data-column="actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="invoice-table-body" data-table-body="invoices">
+                    <!-- Invoices will be populated here -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html> 
